@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { act, render, screen, fireEvent } from '@testing-library/react'
 import { Tooltip } from './index'
 
 let resizeCallback: () => void = () => undefined
@@ -35,12 +35,12 @@ describe('Tooltip', () => {
 
   it('is scaled to zero and offset when hidden', () => {
     render(<Tooltip>hi</Tooltip>)
-    expect(screen.getByRole('tooltip').style.transform).toBe('translate(-50px, 8px) scale(0)')
+    expect(screen.getByRole('tooltip')).toHaveStyle({ transform: 'translate(-50px, 8px) scale(0)' })
   })
 
   it('is scaled to one when shown', () => {
     render(<Tooltip show>hi</Tooltip>)
-    expect(screen.getByRole('tooltip').style.transform).toBe('translate(-50px, 0) scale(1)')
+    expect(screen.getByRole('tooltip')).toHaveStyle({ transform: 'translate(-50px, 0) scale(1)' })
   })
 
   it('does not shift sideways when aligned to the end', () => {
@@ -49,16 +49,14 @@ describe('Tooltip', () => {
         hi
       </Tooltip>
     )
-    expect(screen.getByRole('tooltip').style.transform).toBe('translate(0px, 0) scale(1)')
+    expect(screen.getByRole('tooltip')).toHaveStyle({ transform: 'translate(0px, 0) scale(1)' })
   })
 
   it('recomputes the margin when the element resizes', () => {
     render(<Tooltip show>hi</Tooltip>)
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200)
-    resizeCallback()
-    return vi.waitFor(() =>
-      expect(screen.getByRole('tooltip').style.transform).toBe('translate(-100px, 0) scale(1)')
-    )
+    act(resizeCallback)
+    expect(screen.getByRole('tooltip')).toHaveStyle({ transform: 'translate(-100px, 0) scale(1)' })
   })
 
   it('observes the element and disconnects on unmount', () => {
